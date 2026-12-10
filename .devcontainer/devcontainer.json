@@ -1,0 +1,11 @@
+{
+  "name": "encrypted-risk-scorer",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh 2>&1 | tee /tmp/setup.log",
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/vscode/.local/bin:/opt/openssl35/bin" }
+}
