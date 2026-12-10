@@ -1,7 +1,9 @@
+@AGENTS.md
+
 # Encrypted CKD risk scorer (Niobium Encrypted Compute Hackathon, Dec 10 2026)
 
 Use the `fhe-application-design` skill (installed in .claude/skills/) and follow its stages.
-niobium-client lives beside this folder at ../niobium-client.
+Build and run everything on the event VM through ./vm.sh, as AGENTS.md says. Implementation path: OpenFHE C++.
 
 ## Design decisions already made (confirm in the skill's stages, don't silently override)
 - Data: UCI Chronic Kidney Disease (id 336), ~8 features (sc, bu, hemo, al, sg, htn, bp, age);
@@ -9,18 +11,18 @@ niobium-client lives beside this folder at ../niobium-client.
 - Reference: plaintext logistic regression (scikit-learn). Client standardizes features before encrypting.
 - Encrypted circuit: logit = b + sum(w_i * x_i), plaintext weights on the server, depth 1.
   Sigmoid is applied by the client after decryption (no polynomial approximation).
-- Packing: column-major, one ciphertext per feature, one patient per slot (see dsl_fhe/examples/fraud-flag).
-  Ring dim 2^16 (Fog hardware), 32,768 slots. Aim for no rotation keys and no relinearization key.
+- Packing: column-major, one ciphertext per feature, one patient per slot.
+  Ring dim 65536 (Fog requirement), 32,768 slots. Aim for no rotation keys and no relinearization key.
 - ~16 canary slots with known logits as an integrity check.
-- Path: nb DSL (dsl_fhe/), templates fraud-flag + ml-inference-fhe; OpenFHE C++ track as fallback.
+- Baseline to beat: niobium-client's mult example ran on the Fog in 3.1 s total, 11.5 MB upload.
 
 ## Quantum-safe layer
-- Security level: use HEStd_128_quantum. GOTCHA: dsl_fhe/xcomp/codegen.py SEC_MAP only knows
-  not_set / 128|192|256-classic and silently falls back to 128-classic for anything else.
-  Add "128-quantum": "HEStd_128_quantum" locally and grep the generated C++ to verify.
-- Request integrity: ML-DSA-65 signatures via OpenSSL 3.5+ CLI ($(brew --prefix openssl@3)/bin/openssl).
+- Security level: SetSecurityLevel(HEStd_128_quantum) with SetRingDim(65536), depth 1.
+  Already tested: same 130-bit modulus and same result as HEStd_128_classic. Confirm the Fog accepts it.
+- Request integrity: ML-DSA-65 signatures. The VM system openssl is 3.0 (no ML-DSA/ML-KEM); use ~/openssl35/bin/openssl on the VM (OpenSSL 3.5.4).
 - Secret key at rest: AES-256-GCM with the key wrapped by ML-KEM-768 (openssl pkeyutl -encap).
-- Transport: check whether api.niobium.co negotiates X25519MLKEM768; record result in the threat model.
+- Transport: check whether api.niobium.co and the Fog worker hosts negotiate X25519MLKEM768;
+  record the result in the threat model.
 - Round decrypted scores before sharing (CKKS key-recovery risk from raw decryptions).
 
 ## Deliverables for judging
