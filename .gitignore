@@ -1,0 +1,26 @@
+# Fog API key and config (never commit)
+.fog/
+credentials
+*.token
+.env
+
+# FHE key material and ciphertexts (secret keys, eval keys, encrypted inputs/results)
+*_keys/
+keys/
+*.key
+*.pem
+*.bin
+*.ct
+*.fhex
+*.fhetch
+out/
+build/
+
+# Post-quantum keys (ML-DSA / ML-KEM)
+*.priv
+*.sk
+
+# Python / OS
+__pycache__/
+.venv/
+.DS_Store
