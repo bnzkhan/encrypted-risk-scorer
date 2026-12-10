@@ -21,7 +21,10 @@ Build and run everything on the event VM through ./vm.sh, as AGENTS.md says. Imp
   Already tested: same 130-bit modulus and same result as HEStd_128_classic. Confirm the Fog accepts it.
 - Request integrity: ML-DSA-65 signatures. The VM system openssl is 3.0 (no ML-DSA/ML-KEM); use ~/openssl35/bin/openssl on the VM (OpenSSL 3.5.4).
 - Secret key at rest: AES-256-GCM with the key wrapped by ML-KEM-768 (openssl pkeyutl -encap).
-- Transport: check whether api.niobium.co and the Fog worker hosts negotiate X25519MLKEM768;
+- Transport (verified Dec 10): Fog servers negotiate X25519MLKEM768. Run every Fog step with
+  `export LD_LIBRARY_PATH=$HOME/openssl35/lib` so fog and nbcc_fhetch_replay use OpenSSL 3.5 (PQ by default).
+  ~/openssl35/ssl/certs is linked to /etc/ssl/certs for certificate verification. Never disable verification.
+  Previously: check whether api.niobium.co and the Fog worker hosts negotiate X25519MLKEM768;
   record the result in the threat model.
 - Round decrypted scores before sharing (CKKS key-recovery risk from raw decryptions).
 
